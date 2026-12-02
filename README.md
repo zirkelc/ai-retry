@@ -8,12 +8,12 @@
 
 <p align="center">
   Retries and fallbacks for the AI SDK
-  <br/>
-  by <a href="https://x.com/zirkelc">@zirkelc</a>
 </p>
 <p align="center">
-  <a href="https://opensource.org/licenses/MIT"><img src="https://img.shields.io/github/license/zirkelc/ai-retry" alt="License"></a> <a href="https://www.npmjs.com/package/ai-retry"><img src="https://img.shields.io/npm/dw/ai-retry" alt="Weekly downloads"></a> <a href="https://www.npmjs.com/package/ai-retry"><img src="https://img.shields.io/npm/dt/ai-retry" alt="Total downloads"></a> <a href="https://github.com/zirkelc/ai-retry"><img src="https://img.shields.io/github/stars/zirkelc/ai-retry" alt="GitHub stars"></a>
+  <a href="https://www.npmjs.com/package/ai-retry"><img src="https://img.shields.io/npm/dw/ai-retry?label=downloads&logo=npm&style=flat-square&labelColor=30363D&logoColor=white&color=30363D" alt="ai-retry weekly downloads"></a> <a href="https://github.com/zirkelc/ai-retry"><img src="https://img.shields.io/github/stars/zirkelc/ai-retry?label=stars&logo=github&style=flat-square&labelColor=30363D&logoColor=white&color=30363D" alt="GitHub stars"></a> <a href="https://x.com/zirkelc"><img src="https://img.shields.io/badge/follow-@zirkelc-30363D?logo=x&style=flat-square&labelColor=30363D&logoColor=white&color=30363D" alt="Follow @zirkelc on X"></a>
 </p>
+
+<p align="center"><sub>More for the AI SDK: <a href="https://github.com/zirkelc/ai-tool-set">ai-tool-set</a> · <a href="https://github.com/zirkelc/ai-stream-utils">ai-stream-utils</a> · <a href="https://github.com/zirkelc/ai-resumable-stream">ai-resumable-stream</a> · <a href="https://github.com/zirkelc/ai-test-kit">ai-test-kit</a></sub></p>
 
 </div>
 
