@@ -1,5 +1,17 @@
 # Changelog
 
+## [2.8.1](https://github.com/zirkelc/ai-retry/compare/v2.8.0...v2.8.1) (2026-12-08)
+
+
+### Bug Fixes
+
+* match retryable stream and gateway errors in error conditions ([#93](https://github.com/zirkelc/ai-retry/issues/93)) ([02309e7](https://github.com/zirkelc/ai-retry/commit/02309e73366be3c052bcaf3d5635ddd12f4d873c))
+
+
+### Documentation
+
+* use a common badge row and link related packages in the README header ([3f01183](https://github.com/zirkelc/ai-retry/commit/3f01183bd2575222c9765b6575a5f58a21bcc015))
+
 ## [2.8.0](https://github.com/zirkelc/ai-retry/compare/v2.7.1...v2.8.0) (2026-10-23)
 
 
