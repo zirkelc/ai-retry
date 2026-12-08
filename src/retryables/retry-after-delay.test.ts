@@ -19,6 +19,7 @@ import {
   mockResultText,
   mockStreamChunks,
   nonRetryableError,
+  providerStreamErrorChunks,
 } from '../internal/test-utils.js';
 import type {
   EmbeddingModel,
@@ -322,6 +323,38 @@ describe('retryAfterDelay', () => {
   });
 
   describe('streamText', () => {
+    it('should retry with delay for a retryable stream error before content', async () => {
+      // Arrange
+      let attempt = 0;
+      const baseModel = MockLanguageModel.from({
+        doStream: async () => {
+          attempt++;
+          return {
+            stream: Streams.from(
+              attempt === 1 ? providerStreamErrorChunks() : mockStreamChunks,
+            ),
+          };
+        },
+      });
+
+      // Act
+      const result = streamText({
+        model: createRetryableModel({
+          model: baseModel,
+          retries: [retryAfterDelay({ delay: 1000, maxAttempts: 2 })],
+        }),
+        prompt: 'Hello!',
+        maxRetries: 0,
+      });
+      const pending = Iterables.toArray(result.fullStream);
+      await vi.runAllTimersAsync();
+      const chunks = await pending;
+
+      // Assert
+      expect(baseModel.doStream.mock.calls.length).toBe(2);
+      expect(chunksToText(chunks)).toBe(mockResultText);
+    });
+
     it('should succeed without errors', async () => {
       const baseModel = MockLanguageModel.from({
         doStream: mockStreamChunks,

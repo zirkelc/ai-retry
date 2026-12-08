@@ -9,6 +9,7 @@ import {
   Language,
   MockLanguageModel,
   mockStreamChunks,
+  providerStreamErrorChunks,
   retryableError,
   Streams,
   testUsage,
@@ -98,6 +99,48 @@ describe('retryableStreamText', () => {
         // Assert
         expect(chunksToText(chunks)).toBe('Par');
         expect(fallback.doStream.mock.calls.length).toBe(0);
+      });
+    });
+
+    describe('stream errors', () => {
+      it('should fall over on a retryable provider stream error before content', async () => {
+        // Arrange: the provider sends its stream error as a plain object, and
+        // `streamText` turns it into a `StreamProviderError` before a
+        // call-level condition sees it.
+        const primary = MockLanguageModel.from({
+          doStream: providerStreamErrorChunks(),
+        });
+        const fallback = MockLanguageModel.from({ doStream: mockStreamChunks });
+
+        // Act
+        const result = await retryableStreamText({
+          model: primary,
+          prompt,
+          retry: [error.isRetryable(true).switch({ model: fallback })],
+        });
+        const chunks = await Streams.toArray(result.fullStream);
+
+        // Assert
+        expect(chunksToText(chunks)).toBe('Hello, world!');
+      });
+
+      it('should fall over on the status of a provider stream error before content', async () => {
+        // Arrange
+        const primary = MockLanguageModel.from({
+          doStream: providerStreamErrorChunks(),
+        });
+        const fallback = MockLanguageModel.from({ doStream: mockStreamChunks });
+
+        // Act
+        const result = await retryableStreamText({
+          model: primary,
+          prompt,
+          retry: [error.statusCode(500).switch({ model: fallback })],
+        });
+        const chunks = await Streams.toArray(result.fullStream);
+
+        // Assert
+        expect(chunksToText(chunks)).toBe('Hello, world!');
       });
     });
 

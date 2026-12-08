@@ -7,8 +7,10 @@ import {
   MockLanguageModel,
   chunksToText,
   createRetryableModel,
+  errorStreamChunks,
   mockResultText,
   mockStreamChunks,
+  providerStreamErrorChunks,
 } from '../../../internal/test-utils.js';
 import { error } from './index.js';
 
@@ -157,6 +159,66 @@ describe('error', () => {
       expect(retryModel.doGenerate).toHaveBeenCalledTimes(1);
       expect(result.text).toBe(mockResultText);
     });
+
+    it('should switch on a retryable provider stream error before content', async () => {
+      // Arrange
+      const baseModel = MockLanguageModel.from({
+        doStream: providerStreamErrorChunks(),
+      });
+      const retryModel = MockLanguageModel.from({
+        doStream: mockStreamChunks,
+      });
+      let streamError: unknown;
+
+      // Act
+      const result = streamText({
+        model: createRetryableModel({
+          model: baseModel,
+          retries: [error.isRetryable(true).switch({ model: retryModel })],
+        }),
+        prompt: 'Hello!',
+        maxRetries: 0,
+        onError(data) {
+          streamError = data.error;
+        },
+      });
+      const chunks = await Iterables.toArray(result.fullStream);
+
+      // Assert
+      expect(retryModel.doStream.mock.calls.length).toBe(1);
+      expect(streamError).toBeUndefined();
+      expect(chunksToText(chunks)).toBe(mockResultText);
+    });
+
+    it('should switch on a retryable stream error without a marker before content', async () => {
+      // Arrange: an AI Gateway model forwards stream errors decoded from JSON,
+      // so the error has the fields but not the marker.
+      const baseModel = MockLanguageModel.from({
+        doStream: errorStreamChunks({
+          message: 'server error',
+          statusCode: 500,
+          isRetryable: true,
+        }),
+      });
+      const retryModel = MockLanguageModel.from({
+        doStream: mockStreamChunks,
+      });
+
+      // Act
+      const result = streamText({
+        model: createRetryableModel({
+          model: baseModel,
+          retries: [error.isRetryable(true).switch({ model: retryModel })],
+        }),
+        prompt: 'Hello!',
+        maxRetries: 0,
+      });
+      const chunks = await Iterables.toArray(result.fullStream);
+
+      // Assert
+      expect(retryModel.doStream.mock.calls.length).toBe(1);
+      expect(chunksToText(chunks)).toBe(mockResultText);
+    });
   });
 
   describe('error.isInstance', () => {
@@ -255,6 +317,31 @@ describe('error', () => {
       expect(retryModel.doGenerate).toHaveBeenCalledTimes(1);
       expect(result.text).toBe(mockResultText);
     });
+
+    it('should switch on the status of a provider stream error before content', async () => {
+      // Arrange
+      const baseModel = MockLanguageModel.from({
+        doStream: providerStreamErrorChunks(),
+      });
+      const retryModel = MockLanguageModel.from({
+        doStream: mockStreamChunks,
+      });
+
+      // Act
+      const result = streamText({
+        model: createRetryableModel({
+          model: baseModel,
+          retries: [error.statusCode(500).switch({ model: retryModel })],
+        }),
+        prompt: 'Hello!',
+        maxRetries: 0,
+      });
+      const chunks = await Iterables.toArray(result.fullStream);
+
+      // Assert
+      expect(retryModel.doStream.mock.calls.length).toBe(1);
+      expect(chunksToText(chunks)).toBe(mockResultText);
+    });
   });
 
   describe('error.message', () => {
@@ -279,6 +366,33 @@ describe('error', () => {
       expect(baseModel.doGenerate).toHaveBeenCalledTimes(1);
       expect(retryModel.doGenerate).toHaveBeenCalledTimes(1);
       expect(result.text).toBe(mockResultText);
+    });
+
+    it('should switch on the message of a provider stream error before content', async () => {
+      // Arrange
+      const baseModel = MockLanguageModel.from({
+        doStream: providerStreamErrorChunks(),
+      });
+      const retryModel = MockLanguageModel.from({
+        doStream: mockStreamChunks,
+      });
+
+      // Act
+      const result = streamText({
+        model: createRetryableModel({
+          model: baseModel,
+          retries: [
+            error.message('server error').switch({ model: retryModel }),
+          ],
+        }),
+        prompt: 'Hello!',
+        maxRetries: 0,
+      });
+      const chunks = await Iterables.toArray(result.fullStream);
+
+      // Assert
+      expect(retryModel.doStream.mock.calls.length).toBe(1);
+      expect(chunksToText(chunks)).toBe(mockResultText);
     });
   });
 });
