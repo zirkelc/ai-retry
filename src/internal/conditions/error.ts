@@ -1,5 +1,5 @@
-import { APICallError } from 'ai';
 import type { AnyResolvableModel, ModelRetryAttempt } from '../../types.js';
+import { getErrorStatus, getMatchableMessage } from '../error-status.js';
 import { isAbortError, isErrorAttempt, isTimeoutError } from '../guards.js';
 import { Condition, type LayerContext, type RetryLayer } from './condition.js';
 import { or } from './or.js';
@@ -88,7 +88,10 @@ export function createErrorAPI<
   };
 
   /**
-   * Match when the error explicitly carries `isRetryable === flag`.
+   * Match when the error explicitly carries `isRetryable === flag`. Reads the
+   * flag from every AI SDK error type that carries one: an `APICallError`, a
+   * stream error that the provider sent before any content, and a
+   * `GatewayError`.
    *
    * **Important:** returns a `Condition`, not a retryable. Call
    * `.switch()` or `.retry()` to plug it into `retries: [...]`.
@@ -100,14 +103,13 @@ export function createErrorAPI<
   error.isRetryable = function isRetryable<MODEL extends BOUND = BOUND>(
     flag = true,
   ): Condition<MODEL, LAYER> {
-    return error<MODEL>(
-      (e) => APICallError.isInstance(e) && e.isRetryable === flag,
-    );
+    return error<MODEL>((e) => getErrorStatus(e)?.isRetryable === flag);
   };
 
   /**
    * Match by HTTP status code. Numbers match exactly; regular expressions
-   * match against the stringified code, useful for range checks.
+   * match against the stringified code, useful for range checks. Reads the
+   * code from the same error types as `error.isRetryable()`.
    *
    * **Important:** returns a `Condition`, not a retryable. Call
    * `.switch()` or `.retry()` to plug it into `retries: [...]`.
@@ -120,8 +122,7 @@ export function createErrorAPI<
     ...patterns: Array<number | RegExp>
   ): Condition<MODEL, LAYER> {
     return error<MODEL>((e) => {
-      if (!APICallError.isInstance(e)) return false;
-      const code = e.statusCode;
+      const code = getErrorStatus(e)?.statusCode;
       if (code === undefined) return false;
       return patterns.some((p) =>
         typeof p === 'number' ? p === code : p.test(String(code)),
@@ -134,6 +135,8 @@ export function createErrorAPI<
    * Substring matching is case-insensitive: both the pattern and the
    * message are lowercased before matching. Regular expressions match
    * as written; use the `i` flag for case-insensitive regex matching.
+   * Reads the message of an `Error` and of a provider stream error, which
+   * is a plain object.
    *
    * **Important:** returns a `Condition`, not a retryable. Call
    * `.switch()` or `.retry()` to plug it into `retries: [...]`.
@@ -146,12 +149,11 @@ export function createErrorAPI<
     ...patterns: Array<string | RegExp>
   ): Condition<MODEL, LAYER> {
     return error<MODEL>((e) => {
-      if (!(e instanceof Error)) return false;
-      const lower = e.message.toLowerCase();
+      const text = getMatchableMessage(e);
+      if (text === undefined) return false;
+      const lower = text.toLowerCase();
       return patterns.some((p) =>
-        typeof p === 'string'
-          ? lower.includes(p.toLowerCase())
-          : p.test(e.message),
+        typeof p === 'string' ? lower.includes(p.toLowerCase()) : p.test(text),
       );
     });
   };
@@ -192,10 +194,11 @@ export function createErrorAPI<
   };
 
   /**
-   * Match an `APICallError` by status code, message substring, or regular
-   * expression. Numbers match the status code; strings match the message;
-   * regular expressions match either the stringified status code or the
-   * message. Mix any combination in a single call; matches when any
+   * Match an error by status code, message substring, or regular
+   * expression, with the error types of `error.statusCode()` and
+   * `error.message()`. Numbers match the status code; strings match the
+   * message; regular expressions match either the stringified status code
+   * or the message. Mix any combination in a single call; matches when any
    * pattern matches.
    *
    * **Important:** returns a `Condition`, not a retryable. Call

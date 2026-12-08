@@ -1,13 +1,15 @@
-import { APICallError } from 'ai';
 import type {
   AnyResolvableModel,
   ModelRetryable,
   RetryableOptions,
 } from '../types.js';
+import { getErrorStatus } from '../internal/error-status.js';
 import { isErrorAttempt } from '../internal/guards.js';
 
 /**
- * Fallback to a different model if the error is non-retryable.
+ * Fallback to a different model if the error is non-retryable: an HTTP error,
+ * or a stream error before any content, that its provider marks as not
+ * retryable.
  *
  * @deprecated Use the composable condition API from
  * `ai-retry/<family>-model/conditions`:
@@ -23,10 +25,7 @@ export function requestNotRetryable<MODEL extends AnyResolvableModel>(
     const { current } = context;
 
     if (isErrorAttempt(current)) {
-      if (
-        APICallError.isInstance(current.error) &&
-        current.error.isRetryable === false
-      ) {
+      if (getErrorStatus(current.error)?.isRetryable === false) {
         return { model, maxAttempts: 1, ...options };
       }
     }

@@ -19,6 +19,7 @@ import {
   mockResultText,
   mockStreamChunks,
   nonRetryableError,
+  providerStreamErrorChunks,
   retryableError,
 } from '../internal/test-utils.js';
 import { requestNotRetryable } from './request-not-retryable.js';
@@ -112,6 +113,34 @@ describe('requestNotRetryable', () => {
   });
 
   describe('streamText', () => {
+    it('should fallback for a non-retryable stream error before content', async () => {
+      // Arrange
+      const baseModel = MockLanguageModel.from({
+        doStream: providerStreamErrorChunks({
+          statusCode: 400,
+          isRetryable: false,
+        }),
+      });
+      const retryModel = MockLanguageModel.from({
+        doStream: mockStreamChunks,
+      });
+
+      // Act
+      const result = streamText({
+        model: createRetryableModel({
+          model: baseModel,
+          retries: [requestNotRetryable(retryModel)],
+        }),
+        prompt: 'Hello!',
+        maxRetries: 0,
+      });
+      const chunks = await Iterables.toArray(result.fullStream);
+
+      // Assert
+      expect(retryModel.doStream.mock.calls.length).toBe(1);
+      expect(chunksToText(chunks)).toBe(mockResultText);
+    });
+
     it('should succeed without errors', async () => {
       // Arrange
       const baseModel = MockLanguageModel.from({

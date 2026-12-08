@@ -1,14 +1,15 @@
-import { APICallError } from 'ai';
 import type {
   AnyResolvableModel,
   ModelRetryable,
   RetryableOptions,
 } from '../types.js';
+import { getErrorStatus } from '../internal/error-status.js';
 import { isErrorAttempt } from '../internal/guards.js';
 
 /**
  * Fallback to a different model if the provider returns a service unavailable error.
- * This retryable handles HTTP status code 503 (Service Unavailable).
+ * This retryable handles HTTP status code 503 (Service Unavailable), from an
+ * HTTP error or from a stream error before any content.
  *
  * @deprecated Use the composable condition API from
  * `ai-retry/<family>-model/conditions`:
@@ -24,9 +25,7 @@ export function serviceUnavailable<MODEL extends AnyResolvableModel>(
     const { current } = context;
 
     if (isErrorAttempt(current)) {
-      const { error } = current;
-
-      if (APICallError.isInstance(error) && error.statusCode === 503) {
+      if (getErrorStatus(current.error)?.statusCode === 503) {
         return { model, maxAttempts: 1, ...options };
       }
     }
