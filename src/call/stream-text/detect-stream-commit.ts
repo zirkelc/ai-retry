@@ -28,6 +28,27 @@ type FinishStepPart = {
   providerMetadata?: ProviderMetadata;
 };
 
+/**
+ * Whether a stream part reports a tool that ran during this attempt.
+ *
+ * `streamText` runs a tool call that the input messages approve before its
+ * first model call, and puts the outcome on the stream as a `tool-result` or a
+ * `tool-error` part. The model has generated nothing at that point, so the
+ * part is not content. But the tool has run, and a tool can write to an
+ * external system: to fail over would run the whole call again and run the
+ * tool a second time. So the attempt commits here.
+ *
+ * A `tool-error` commits too, because a tool that failed can still have done
+ * part of its work. A `tool-output-denied` and an approval request do not
+ * commit: nothing ran for them, and a replay sends the same part again.
+ *
+ * This is kept out of the shared content check, which mirrors the SDK's notion
+ * of generated output and also decides below a model, where a provider stream
+ * carries no tool results of a local tool.
+ */
+const isToolOutcomePart = (part: TextStreamPart<ToolSet>): boolean =>
+  part.type === 'tool-result' || part.type === 'tool-error';
+
 /** `"<name>: <message>"` where the name looks like an error class. */
 const NAMED_ERROR = /^([A-Za-z]+Error): ([\s\S]*)$/;
 
@@ -91,6 +112,9 @@ function resultFromFinish(
  * whole thing. Reads the result's part stream until one of:
  *
  * - the first content part — the attempt has committed and cannot fail over;
+ * - the result or error of a tool that ran before the model call
+ *   ({@link isToolOutcomePart}) — committed too, as a replay would run the
+ *   tool again;
  * - an `error` part — throws its error, so the caller can fail over;
  * - an `abort` part (a call-level deadline) — throws a matchable error
  *   ({@link abortErrorFromPart}): the caller's structured abort reason when
@@ -102,14 +126,16 @@ function resultFromFinish(
  *   motivating case).
  *
  * The commit boundary is {@link isStreamContentPart}, which mirrors the SDK's
- * own notion of generated output. Everything before it is preamble: framing
- * parts, empty deltas, response metadata.
+ * own notion of generated output, plus {@link isToolOutcomePart}. Everything
+ * before it is preamble: framing parts, empty deltas, response metadata. The
+ * preamble has no side effects, which is what makes it safe to replay on the
+ * next model; a tool that ran is a side effect, so its outcome commits.
  *
- * Because a pre-commit stream has emitted no text and no tool calls *by
- * definition* — either would have committed it — result conditions are
- * effectively finish-reason-shaped here. That ceiling is inherent to streaming,
- * not to this implementation, and the reported result says so by declaring no
- * content at all.
+ * Because a pre-commit stream has emitted no text, no tool calls and no tool
+ * results *by definition* — any of them would have committed it — result
+ * conditions are effectively finish-reason-shaped here. That ceiling is
+ * inherent to streaming, not to this implementation, and the reported result
+ * says so by declaring no content at all.
  *
  * The reader is cancelled once the outcome is known. The passed stream must be
  * safe to read independently of the caller's own consumption — a fresh tee, as
@@ -183,7 +209,10 @@ export async function detectStreamCommit(
           (value as FinishStepPart).providerMetadata ?? providerMetadata;
         continue;
       }
-      if (isStreamContentPart(value as TextStreamPart<ToolSet>)) {
+      if (
+        isToolOutcomePart(value as TextStreamPart<ToolSet>) ||
+        isStreamContentPart(value as TextStreamPart<ToolSet>)
+      ) {
         return { type: 'committed' };
       }
     }
