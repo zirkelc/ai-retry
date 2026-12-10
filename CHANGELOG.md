@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.9.0](https://github.com/zirkelc/ai-retry/compare/v2.8.1...v2.9.0) (2026-12-10)
+
+
+### Features
+
+* export the retry helpers at ai-retry/internal ([#94](https://github.com/zirkelc/ai-retry/issues/94)) ([7762f6f](https://github.com/zirkelc/ai-retry/commit/7762f6f25afe6589c35e3d41e95c95a9f8c5f30e))
+
 ## [2.8.1](https://github.com/zirkelc/ai-retry/compare/v2.8.0...v2.8.1) (2026-12-08)
 
 
