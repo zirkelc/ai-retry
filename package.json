@@ -1,6 +1,6 @@
 {
   "name": "ai-retry",
-  "version": "2.8.1",
+  "version": "2.9.0",
   "description": "Retry and fallback mechanisms for AI SDK",
   "keywords": [
     "ai",
@@ -33,6 +33,7 @@
     "./generate-text/conditions": "./dist/call/generate-text/conditions/index.mjs",
     "./image-model": "./dist/model/image-model/index.mjs",
     "./image-model/conditions": "./dist/model/image-model/conditions/index.mjs",
+    "./internal": "./dist/internal/index.mjs",
     "./language-model": "./dist/model/language-model/index.mjs",
     "./language-model/conditions": "./dist/model/language-model/conditions/index.mjs",
     "./retryables": "./dist/retryables/index.mjs",

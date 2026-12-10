@@ -33,6 +33,7 @@ export default defineConfig({
         'src/model/*-model/index.ts',
         'src/retryables/index.ts',
         'src/experimental/*/index.ts',
+        'src/internal/index.ts',
         /** Fixtures and setup, not subjects. */
         'src/internal/test-utils.ts',
         'src/test-setup.ts',
