@@ -100,6 +100,147 @@ describe('retryableStreamText', () => {
         expect(chunksToText(chunks)).toBe('Par');
         expect(fallback.doStream.mock.calls.length).toBe(0);
       });
+
+      describe('an approved tool call in the input messages', () => {
+        /**
+         * The conversation after the user approved a tool call: `streamText`
+         * runs that tool before its first model call.
+         */
+        const approvedToolCallMessages = [
+          { role: 'user' as const, content: 'Create the customer.' },
+          {
+            role: 'assistant' as const,
+            content: [
+              {
+                type: 'tool-call' as const,
+                toolCallId: 'call-1',
+                toolName: 'createCustomer',
+                input: { name: 'Ada' },
+              },
+              {
+                type: 'tool-approval-request' as const,
+                approvalId: 'approval-1',
+                toolCallId: 'call-1',
+              },
+            ],
+          },
+          {
+            role: 'tool' as const,
+            content: [
+              {
+                type: 'tool-approval-response' as const,
+                approvalId: 'approval-1',
+                approved: true,
+              },
+            ],
+          },
+        ];
+
+        /** A model that opens its stream and then sends nothing. */
+        const stallingModel = () =>
+          MockLanguageModel.from({
+            doStream: async () => ({
+              stream: new ReadableStream({
+                start(controller) {
+                  controller.enqueue(Language.streamStart());
+                  /** Backstop, so an unaborted stream cannot hang the test. */
+                  setTimeout(() => {
+                    try {
+                      controller.close();
+                    } catch {}
+                  }, 2_000).unref?.();
+                },
+              }),
+            }),
+          });
+
+        const createCustomerTool = (execute: () => Promise<string>) => ({
+          createCustomer: tool({
+            description: 'create a customer',
+            inputSchema: z.object({ name: z.string() }),
+            needsApproval: true,
+            execute,
+          }),
+        });
+
+        it('should not run the tool again when a deadline follows its result', async () => {
+          // Arrange — the tool writes to an external system, so running it
+          // again on the fallback would duplicate the write.
+          const execute = vi.fn(async () => 'customer-1');
+          const primary = stallingModel();
+          const fallback = MockLanguageModel.from({
+            doStream: mockStreamChunks,
+          });
+
+          // Act
+          const result = await retryableStreamText({
+            model: primary,
+            messages: approvedToolCallMessages,
+            tools: createCustomerTool(execute),
+            timeout: { stepMs: 50 },
+            retry: [timeout().switch({ model: fallback })],
+          });
+          const chunks = await Streams.toArray(result.fullStream);
+
+          // Assert
+          expect(execute.mock.calls.length).toBe(1);
+          expect(fallback.doStream.mock.calls.length).toBe(0);
+          expect(chunks.some((c) => c.type === 'abort')).toBe(true);
+        });
+
+        it('should give the caller the tool result when they abort while the model is silent', async () => {
+          // Arrange — the caller cancels after the tool ran and before the
+          // model sent anything.
+          const controller = new AbortController();
+          const execute = vi.fn(async () => {
+            setTimeout(() => controller.abort(), 20);
+            return 'customer-1';
+          });
+
+          // Act
+          const result = await retryableStreamText({
+            model: stallingModel(),
+            messages: approvedToolCallMessages,
+            tools: createCustomerTool(execute),
+            abortSignal: controller.signal,
+          });
+          const chunks = await Streams.toArray(result.fullStream);
+
+          // Assert — the stream ends as an abort, and the tool output is in it.
+          const toolResults = chunks.filter((c) => c.type === 'tool-result');
+          expect(toolResults.length).toBe(1);
+          expect(toolResults[0]).toMatchObject({
+            toolCallId: 'call-1',
+            output: 'customer-1',
+          });
+          expect(chunks.some((c) => c.type === 'abort')).toBe(true);
+        });
+
+        it('should not run the tool again when it failed and a deadline follows', async () => {
+          // Arrange — a failed tool can still have written part of its work.
+          const execute = vi.fn(async (): Promise<string> => {
+            throw new Error('upstream rejected the customer');
+          });
+          const fallback = MockLanguageModel.from({
+            doStream: mockStreamChunks,
+          });
+
+          // Act
+          const result = await retryableStreamText({
+            model: stallingModel(),
+            messages: approvedToolCallMessages,
+            tools: createCustomerTool(execute),
+            timeout: { stepMs: 50 },
+            retry: [timeout().switch({ model: fallback })],
+          });
+          const chunks = await Streams.toArray(result.fullStream);
+
+          // Assert
+          expect(execute.mock.calls.length).toBe(1);
+          expect(fallback.doStream.mock.calls.length).toBe(0);
+          expect(chunks.some((c) => c.type === 'tool-error')).toBe(true);
+        });
+      });
     });
 
     describe('stream errors', () => {

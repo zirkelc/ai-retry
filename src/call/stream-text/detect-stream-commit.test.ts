@@ -77,6 +77,63 @@ describe('detectStreamCommit', () => {
       expect(settled.type).toBe('committed');
     });
 
+    it('should commit on the result of a tool that ran before the model call', async () => {
+      // Arrange — `streamText` runs an approved tool from the input messages
+      // before the model sends anything, and running it again is a second
+      // side effect.
+      const stream = endlessStreamOf([
+        { type: 'start' },
+        {
+          type: 'tool-result',
+          toolCallId: '1',
+          toolName: 'x',
+          input: {},
+          output: 'done',
+        },
+      ]);
+
+      // Act
+      const settled = await detectStreamCommit(stream, undefined);
+
+      // Assert
+      expect(settled.type).toBe('committed');
+    });
+
+    it('should commit on the error of a tool that ran before the model call', async () => {
+      // Arrange — a failed tool can still have changed something.
+      const stream = endlessStreamOf([
+        { type: 'start' },
+        {
+          type: 'tool-error',
+          toolCallId: '1',
+          toolName: 'x',
+          input: {},
+          error: 'failed',
+        },
+      ]);
+
+      // Act
+      const settled = await detectStreamCommit(stream, undefined);
+
+      // Assert
+      expect(settled.type).toBe('committed');
+    });
+
+    it('should not commit on a denied tool output, which ran nothing', async () => {
+      // Arrange
+      const stream = streamOf([
+        { type: 'start' },
+        { type: 'tool-output-denied', toolCallId: '1', toolName: 'x' },
+        finishPart('content-filter'),
+      ]);
+
+      // Act
+      const settled = await detectStreamCommit(stream, undefined);
+
+      // Assert — still judgeable, so it can still fail over.
+      expect(settled.type).toBe('result');
+    });
+
     it('should commit when the stream ends without a finish part', async () => {
       // Arrange — nothing to judge, so the attempt is the caller's.
       const stream = streamOf([{ type: 'start' }]);

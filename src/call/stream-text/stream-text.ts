@@ -82,7 +82,9 @@ const heldByResult = new WeakMap<object, HeldCallbacks>();
  * Takes exactly the arguments `streamText` takes, plus `retry`. Fails over
  * while the attempt is still recoverable — an error, a `timeout` deadline, or a
  * finish with no content at all — and stops the moment the first content part
- * reaches the stream, after which the stream is the caller's.
+ * reaches the stream, after which the stream is the caller's. The result of a
+ * tool that `streamText` runs from approved input messages, before the model
+ * call, stops it too: a failover would run that tool again.
  *
  * Returns a **promise** for the stream result, where `streamText` returns it
  * synchronously: the loop has to know which attempt won before it can hand
@@ -141,8 +143,9 @@ export const retryableStreamText = defineRetryableCall<
   deadline: viaTimeoutArg,
   /**
    * `streamText` returns before anything has been generated, so the outcome
-   * is read off the stream: committed at the first content part, judgeable if
-   * it ends without one, thrown if it errors or trips a deadline first.
+   * is read off the stream: committed at the first content part or tool
+   * result, judgeable if it ends without one, thrown if it errors or trips a
+   * deadline first.
    */
   settle: (result, callerSignal) =>
     detectStreamCommit(result.stream, callerSignal),
