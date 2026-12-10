@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.9.1](https://github.com/zirkelc/ai-retry/compare/v2.9.0...v2.9.1) (2026-12-10)
+
+
+### Bug Fixes
+
+* commit a streamText attempt at the result of a tool it ran ([#96](https://github.com/zirkelc/ai-retry/issues/96)) ([9ffce24](https://github.com/zirkelc/ai-retry/commit/9ffce245bfee31e1103cec7772f2984f342a24d6))
+
 ## [2.9.0](https://github.com/zirkelc/ai-retry/compare/v2.8.1...v2.9.0) (2026-12-10)
 
 
