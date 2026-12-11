@@ -1,3 +1,4 @@
+import { GatewayRateLimitError } from '@ai-sdk/gateway';
 import { generateText } from 'ai';
 import { describe, expect, it } from 'vitest';
 import {
@@ -120,6 +121,29 @@ describe('Condition', () => {
       const cond = new Condition<MockLanguageModel>(() => true);
       const retryable = cond.retry({ delay: 100, backoffFactor: 2 });
       const ctx = buildErrorContext(Errors.rateLimited({ retryAfter: 5 }));
+
+      // Act
+      const retry = await retryable(ctx);
+
+      // Assert
+      expect(retry).toEqual({
+        model: ctx.current.model,
+        maxAttempts: 2,
+        delay: 5000,
+        backoffFactor: 1,
+      });
+    });
+
+    it(`should honor the Retry-After header of an HTTP error that caused the error`, async () => {
+      // Arrange: the AI Gateway wraps the HTTP error of a failed request.
+      const cond = new Condition<MockLanguageModel>(() => true);
+      const retryable = cond.retry({ delay: 100, backoffFactor: 2 });
+      const ctx = buildErrorContext(
+        new GatewayRateLimitError({
+          message: 'rate limited',
+          cause: Errors.rateLimited({ retryAfter: 5 }),
+        }),
+      );
 
       // Act
       const retry = await retryable(ctx);

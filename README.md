@@ -8,12 +8,12 @@
 
 <p align="center">
   Retries and fallbacks for the AI SDK
-  <br/>
-  by <a href="https://x.com/zirkelc">@zirkelc</a>
 </p>
 <p align="center">
-  <a href="https://opensource.org/licenses/MIT"><img src="https://img.shields.io/github/license/zirkelc/ai-retry" alt="License"></a> <a href="https://www.npmjs.com/package/ai-retry"><img src="https://img.shields.io/npm/dw/ai-retry" alt="Weekly downloads"></a> <a href="https://www.npmjs.com/package/ai-retry"><img src="https://img.shields.io/npm/dt/ai-retry" alt="Total downloads"></a> <a href="https://github.com/zirkelc/ai-retry"><img src="https://img.shields.io/github/stars/zirkelc/ai-retry" alt="GitHub stars"></a>
+  <a href="https://www.npmjs.com/package/ai-retry"><img src="https://img.shields.io/npm/dw/ai-retry?label=downloads&logo=npm&style=flat-square&labelColor=30363D&logoColor=white&color=30363D" alt="ai-retry weekly downloads"></a> <a href="https://github.com/zirkelc/ai-retry"><img src="https://img.shields.io/github/stars/zirkelc/ai-retry?label=stars&logo=github&style=flat-square&labelColor=30363D&logoColor=white&color=30363D" alt="GitHub stars"></a> <a href="https://x.com/zirkelc"><img src="https://img.shields.io/badge/follow-@zirkelc-30363D?logo=x&style=flat-square&labelColor=30363D&logoColor=white&color=30363D" alt="Follow @zirkelc on X"></a>
 </p>
+
+<p align="center"><sub>More for the AI SDK: <a href="https://github.com/zirkelc/ai-tool-set">ai-tool-set</a> · <a href="https://github.com/zirkelc/ai-stream-utils">ai-stream-utils</a> · <a href="https://github.com/zirkelc/ai-resumable-stream">ai-resumable-stream</a> · <a href="https://github.com/zirkelc/ai-test-kit">ai-test-kit</a></sub></p>
 
 </div>
 
@@ -513,7 +513,7 @@ Available everywhere.
 | ------------------------------- | ---------- | ------------------------------------------------------------------------------- |
 | `error(predicate)`              | low-level  | The current attempt failed and `predicate(err, ctx)` returns true               |
 | `error.isInstance(cls)`         | low-level  | The error is an instance of `cls` (prefers `cls.isInstance`, else `instanceof`) |
-| `error.isRetryable(flag)`       | low-level  | `APICallError.isRetryable === flag` (default `true`)                            |
+| `error.isRetryable(flag)`       | low-level  | `isRetryable === flag` (default `true`), for the error types below              |
 | `error.statusCode(...patterns)` | low-level  | Numbers match the status code exactly; regex matches the stringified code       |
 | `error.message(...patterns)`    | low-level  | Substring (case-insensitive) or regex match against the error message           |
 | `error.isTimeout()`             | low-level  | `Error.name === 'TimeoutError'` (`AbortSignal.timeout()` fired)                 |
@@ -521,6 +521,8 @@ Available everywhere.
 | `httpStatus(...patterns)`       | high-level | Numbers match the status code; strings match the message; regex matches either  |
 | `timeout()`                     | high-level | Alias for `error.isTimeout()`                                                   |
 | `aborted()`                     | high-level | Alias for `error.isAbort()`                                                     |
+
+`error.isRetryable()` and `error.statusCode()` read the fields of any error that has them. In the AI SDK these are an `APICallError` (an HTTP error), a stream error that the provider sends before any content (`StreamProviderError` around a call, the provider's stream error object below a model), and a `GatewayError`. A stream error after the first content goes to the caller and is not retried.
 
 #### `error(predicate)`
 
@@ -549,7 +551,7 @@ error.isAbort().switch({ model: fallback }); // manual controller.abort()
 
 #### `httpStatus(...patterns)`
 
-Matches an `APICallError` by status code (numbers), message substring (strings), or both (regex). You can use all three in one call.
+Matches an error by status code (numbers), message substring (strings), or both (regex), with the error types of `error.statusCode()` and `error.message()`. You can use all three in one call.
 
 ```typescript
 httpStatus(429).switch({ model: fallback }); // status code

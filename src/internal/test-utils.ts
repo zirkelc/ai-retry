@@ -7,6 +7,7 @@ import {
 } from '@opentelemetry/sdk-trace-base';
 import { AsyncLocalStorageContextManager } from '@opentelemetry/context-async-hooks';
 import { context } from '@opentelemetry/api';
+import { createProviderStreamError } from '@ai-sdk/provider-utils';
 import {
   APICallError,
   embed,
@@ -348,6 +349,30 @@ export const errorStreamChunks = (
   Language.streamStart(),
   Language.streamError(error),
 ];
+
+/**
+ * Stream parts that fail with a provider stream error before any content: what
+ * a provider sends for an error event inside a successful HTTP response. The
+ * error is a plain object, not an `Error`. By default it is a retryable 500.
+ */
+export const providerStreamErrorChunks = (
+  options: {
+    message?: string;
+    statusCode?: number;
+    isRetryable?: boolean;
+  } = {},
+): Array<LanguageModelStreamPart> =>
+  errorStreamChunks(
+    createProviderStreamError({
+      message: 'server error',
+      type: 'server_error',
+      code: 'server_error',
+      statusCode: 500,
+      isRetryable: true,
+      data: undefined,
+      ...options,
+    }),
+  );
 
 /** Concatenate the text deltas (raw parts carry `delta`, not `text`). */
 export const partsToText = (parts: Array<LanguageModelStreamPart>): string =>

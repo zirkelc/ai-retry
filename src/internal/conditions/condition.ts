@@ -1,4 +1,3 @@
-import { APICallError } from 'ai';
 import {
   MAX_RETRY_AFTER_MS,
   parseRetryHeaders,
@@ -13,6 +12,7 @@ import type {
   ModelRetryable,
   ModelRetryContext,
 } from '../../types.js';
+import { getErrorResponseHeaders } from '../error-status.js';
 import { isErrorAttempt } from '../guards.js';
 
 /**
@@ -148,7 +148,8 @@ export class Condition<
   /**
    * Retry the same model when the condition matches. Honors
    * `Retry-After` and `Retry-After-Ms` response headers when present,
-   * capped at 60 seconds, overriding any provided `delay`.
+   * capped at 60 seconds, overriding any provided `delay`. Only an HTTP
+   * error has them, or an error that wraps one; a stream error does not.
    *
    * `maxAttempts` defaults to 2 (one original attempt + one retry).
    * Lower values are rejected: `maxAttempts: 1` would count the original
@@ -179,18 +180,17 @@ export class Condition<
       const model = current.model as unknown as MODEL;
 
       if (isErrorAttempt(current)) {
-        const { error: err } = current;
-        if (APICallError.isInstance(err)) {
-          const headerDelay = parseRetryHeaders(err.responseHeaders);
-          if (headerDelay !== null) {
-            return {
-              maxAttempts: 2,
-              ...options,
-              delay: Math.min(headerDelay, MAX_RETRY_AFTER_MS),
-              backoffFactor: 1,
-              model,
-            };
-          }
+        const headerDelay = parseRetryHeaders(
+          getErrorResponseHeaders(current.error),
+        );
+        if (headerDelay !== null) {
+          return {
+            maxAttempts: 2,
+            ...options,
+            delay: Math.min(headerDelay, MAX_RETRY_AFTER_MS),
+            backoffFactor: 1,
+            model,
+          };
         }
       }
 

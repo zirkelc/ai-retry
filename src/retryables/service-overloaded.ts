@@ -1,15 +1,15 @@
-import { APICallError } from 'ai';
 import type {
   AnyResolvableModel,
   ModelRetryable,
   RetryableOptions,
 } from '../types.js';
+import { getErrorStatus } from '../internal/error-status.js';
 import { isErrorAttempt, isObject, isString } from '../internal/guards.js';
 
 /**
  * Fallback to a different model if the provider returns an overloaded error.
  * This retryable handles the following cases:
- * - Response with status code 529
+ * - Status code 529, from an HTTP error or from a stream error before any content
  * - Response with `type: "overloaded_error"`
  * - Response with a `message` containing "overloaded"
  *
@@ -29,7 +29,7 @@ export function serviceOverloaded<MODEL extends AnyResolvableModel>(
     if (isErrorAttempt(current)) {
       const { error } = current;
 
-      if (APICallError.isInstance(error) && error.statusCode === 529) {
+      if (getErrorStatus(error)?.statusCode === 529) {
         return { model, maxAttempts: 1, ...options };
       }
 

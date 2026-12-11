@@ -18,6 +18,7 @@ import {
   mockResult,
   mockResultText,
   mockStreamChunks,
+  providerStreamErrorChunks,
 } from '../internal/test-utils.js';
 import { serviceUnavailable } from './service-unavailable.js';
 
@@ -112,6 +113,31 @@ describe('serviceUnavailable', () => {
   });
 
   describe('streamText', () => {
+    it('should retry for a stream error with status 503 before content', async () => {
+      // Arrange
+      const baseModel = MockLanguageModel.from({
+        doStream: providerStreamErrorChunks({ statusCode: 503 }),
+      });
+      const retryModel = MockLanguageModel.from({
+        doStream: mockStreamChunks,
+      });
+
+      // Act
+      const result = streamText({
+        model: createRetryableModel({
+          model: baseModel,
+          retries: [serviceUnavailable(retryModel)],
+        }),
+        prompt: 'Hello!',
+        maxRetries: 0,
+      });
+      const chunks = await Iterables.toArray(result.fullStream);
+
+      // Assert
+      expect(retryModel.doStream.mock.calls.length).toBe(1);
+      expect(chunksToText(chunks)).toBe(mockResultText);
+    });
+
     it('should succeed without errors', async () => {
       // Arrange
       const baseModel = MockLanguageModel.from({
