@@ -25,13 +25,13 @@ describe('createRetryableModel', () => {
   it('should resolve a gateway string base model to a gateway image model', () => {
     // Arrange + Act
     const retryable = createRetryableModel({
-      model: 'openai/gpt-image-1',
-      retries: ['openai/gpt-image-1-mini'],
+      model: 'openai/gpt-image-2',
+      retries: ['openai/gpt-image-2.5-flare'],
     });
 
     // Assert
     expect(retryable).toBeInstanceOf(RetryableImageModel);
     expect(retryable.provider).toBe('gateway');
-    expect(retryable.modelId).toBe('openai/gpt-image-1');
+    expect(retryable.modelId).toBe('openai/gpt-image-2');
   });
 });

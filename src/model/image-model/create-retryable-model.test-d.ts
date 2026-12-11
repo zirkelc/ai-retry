@@ -21,8 +21,8 @@ describe('createRetryableModel', () => {
 
   it('should return ImageModel for a gateway string', () => {
     const retryable = createRetryableModel({
-      model: 'openai/gpt-image-1',
-      retries: ['openai/gpt-image-1-mini'],
+      model: 'openai/gpt-image-2',
+      retries: ['openai/gpt-image-2.5-flare'],
     });
 
     assertType<ImageModel>(retryable);

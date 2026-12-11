@@ -465,9 +465,7 @@ const retryableModel = createRetryableModel({
 ```typescript
 const retryableModel = createRetryableModel({
   model: openai('gpt-4'),
-  retries: [
-    /* ... */
-  ],
+  retries: [/* ... */],
   disabled: true, // hard off
   // disabled: process.env.NODE_ENV === 'test',      // env-based
   // disabled: () => !featureFlags.isEnabled('ai'),  // dynamic

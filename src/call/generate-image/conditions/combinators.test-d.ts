@@ -15,7 +15,7 @@ describe('top-level combinators (call/generate-image)', () => {
 
     expectTypeOf(
       and(httpStatus(503), error.message('temporary')).switch({
-        model: 'openai/gpt-image-1',
+        model: 'openai/gpt-image-2',
       }),
     ).toEqualTypeOf<CallRetryable<ResolvableImageModel>>();
 
