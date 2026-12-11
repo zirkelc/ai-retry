@@ -33,6 +33,20 @@ export {
   type GatewayResolver,
 } from './resolve-model.js';
 
+// Telemetry: the OpenTelemetry spans of one operation and its attempts.
+export {
+  createRetryTelemetry,
+  type AttemptEnd,
+  type AttemptOutcome,
+  type AttemptStart,
+  type GenAiOperation,
+  type OperationEnd,
+  type OperationInfo,
+  type OperationOutcome,
+  type RetryTelemetry,
+} from './telemetry.js';
+export { totalTimeoutMs } from './retry-timeout.js';
+
 // Guards for errors, models and stream parts.
 export {
   isAbortError,
