@@ -1,6 +1,9 @@
 {
   // https://github.com/total-typescript/tsconfig
   "extends": "@total-typescript/tsconfig/tsc/no-dom/library",
-  "compilerOptions": {},
+  "compilerOptions": {
+    // TypeScript 7 loads no @types packages unless they are listed.
+    "types": ["node"]
+  },
   "include": ["src", "test", "examples"]
 }

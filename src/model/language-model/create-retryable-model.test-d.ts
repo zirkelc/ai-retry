@@ -25,8 +25,8 @@ describe('createRetryableModel', () => {
     const retryable = createRetryableModel({
       model: 'openai/gpt-4.1',
       retries: [
-        'anthropic/claude-sonnet-4',
-        { model: 'anthropic/claude-sonnet-4' },
+        'anthropic/claude-sonnet-4.5',
+        { model: 'anthropic/claude-sonnet-4.5' },
       ],
     });
 

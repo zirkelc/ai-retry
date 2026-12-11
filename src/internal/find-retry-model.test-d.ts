@@ -68,7 +68,7 @@ describe('findRetryModel', () => {
     const model = MockLanguageModel.from();
     const retries: ModelRetries<LanguageModel> = [
       'openai/gpt-4o',
-      'anthropic/claude-sonnet-4',
+      'anthropic/claude-sonnet-4.5',
     ];
     const context: ModelRetryContext<LanguageModel> = {
       current: {
@@ -163,7 +163,7 @@ describe('findRetryModel', () => {
   it('should accept Retry objects with string models', async () => {
     const model = MockLanguageModel.from();
     const retry: Retry<ResolvableLanguageModel> = {
-      model: 'anthropic/claude-sonnet-4',
+      model: 'anthropic/claude-sonnet-4.5',
       maxAttempts: 2,
     };
     const retries: ModelRetries<LanguageModel> = [retry];

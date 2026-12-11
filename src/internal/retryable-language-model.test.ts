@@ -2643,6 +2643,7 @@ describe('streamText', () => {
             {
               "finishReason": "stop",
               "rawFinishReason": "stop",
+              "stoppedBy": "model",
               "totalUsage": {
                 "inputTokenDetails": {
                   "cacheReadTokens": 0,
@@ -2765,6 +2766,7 @@ describe('streamText', () => {
             {
               "finishReason": "stop",
               "rawFinishReason": "stop",
+              "stoppedBy": "model",
               "totalUsage": {
                 "inputTokenDetails": {
                   "cacheReadTokens": 0,
@@ -2891,6 +2893,7 @@ describe('streamText', () => {
             {
               "finishReason": "stop",
               "rawFinishReason": "stop",
+              "stoppedBy": "model",
               "totalUsage": {
                 "inputTokenDetails": {
                   "cacheReadTokens": 0,
@@ -3000,6 +3003,7 @@ describe('streamText', () => {
             {
               "finishReason": "error",
               "rawFinishReason": undefined,
+              "stoppedBy": "model",
               "totalUsage": {
                 "inputTokenDetails": {
                   "cacheReadTokens": undefined,
@@ -3109,6 +3113,7 @@ describe('streamText', () => {
             {
               "finishReason": "error",
               "rawFinishReason": undefined,
+              "stoppedBy": "model",
               "totalUsage": {
                 "inputTokenDetails": {
                   "cacheReadTokens": undefined,
@@ -3397,6 +3402,7 @@ describe('streamText', () => {
             {
               "finishReason": "stop",
               "rawFinishReason": "stop",
+              "stoppedBy": "model",
               "totalUsage": {
                 "inputTokenDetails": {
                   "cacheReadTokens": 0,
@@ -3561,6 +3567,7 @@ describe('streamText', () => {
             {
               "finishReason": "content-filter",
               "rawFinishReason": "content-filter",
+              "stoppedBy": "model",
               "totalUsage": {
                 "inputTokenDetails": {
                   "cacheReadTokens": 0,
@@ -3693,6 +3700,7 @@ describe('streamText', () => {
             {
               "finishReason": "stop",
               "rawFinishReason": "stop",
+              "stoppedBy": "model",
               "totalUsage": {
                 "inputTokenDetails": {
                   "cacheReadTokens": 0,
@@ -3825,6 +3833,7 @@ describe('streamText', () => {
             {
               "finishReason": "stop",
               "rawFinishReason": "stop",
+              "stoppedBy": "model",
               "totalUsage": {
                 "inputTokenDetails": {
                   "cacheReadTokens": 0,

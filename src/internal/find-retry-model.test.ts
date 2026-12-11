@@ -397,7 +397,7 @@ describe('findRetryModel', () => {
       const error = new Error('Test error');
 
       const retry: Retry<ResolvableLanguageModel> = {
-        model: 'openai/gpt-3.5-turbo',
+        model: 'openai/gpt-4o-mini',
         maxAttempts: 5,
         delay: 2000,
         backoffFactor: 2,

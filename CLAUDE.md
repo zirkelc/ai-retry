@@ -6,7 +6,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 - **Build**: `pnpm build` - Uses tsdown to build the TypeScript project
 - **Test**: `pnpm test` - Runs tests with Vitest (120s timeout configured)
-- **Coverage**: `pnpm test:coverage` - Vitest + v8 coverage, gated by thresholds. The provider version must match vitest **exactly** (`@vitest/coverage-v8@4.0.18`); a `^4` range resolves higher and crashes with `does not provide an export named 'BaseCoverageProvider'`. Type-only modules and re-export-only barrels are excluded — they emit no runtime and would report 0% however well the types are exercised.
+- **Coverage**: `pnpm test:coverage` - Vitest + v8 coverage, gated by thresholds. The provider version must match vitest **exactly** (pin `@vitest/coverage-v8` to the installed `vitest` version); a caret range can resolve higher and crashes with `does not provide an export named 'BaseCoverageProvider'`. Type-only modules and re-export-only barrels are excluded — they emit no runtime and would report 0% however well the types are exercised.
 - **Lint**: `pnpm lint` - Uses Biome for linting and formatting with auto-fix
 - **Type Check**: Use TypeScript compiler directly (`npx tsc --noEmit`) for type checking
 - **Single Test**: `pnpm test <test-pattern>` - Run specific test files or patterns

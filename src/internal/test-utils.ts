@@ -264,8 +264,10 @@ export const contentFilterRefusalResult: LanguageModelResult = Language.result(
  * Conditions that always match and never match, for exercising the combinators
  * without involving a real predicate.
  */
-export const truthy = new Condition<MockLanguageModel>(() => true);
-export const falsy = new Condition<MockLanguageModel>(() => false);
+export const truthy: Condition<MockLanguageModel> =
+  new Condition<MockLanguageModel>(() => true);
+export const falsy: Condition<MockLanguageModel> =
+  new Condition<MockLanguageModel>(() => false);
 
 /** The error the SDK raises when a generation produced no images. */
 export const noImageError = new NoImageGeneratedError({

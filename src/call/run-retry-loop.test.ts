@@ -822,7 +822,11 @@ describe('telemetry', () => {
     opensASpan.doGenerate = vi.fn(async (options: never) => {
       tracer.startSpan('callee', undefined, context.active()).end();
       return issued(options);
-    }) as typeof opensASpan.doGenerate;
+      /**
+       * Through `unknown`, because the mock model has the `Mock` type of an
+       * older vitest major than the one this repo runs.
+       */
+    }) as unknown as typeof opensASpan.doGenerate;
 
     // Act
     await retryableGenerateText({

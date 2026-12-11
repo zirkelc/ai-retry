@@ -18,7 +18,7 @@ const retryableModel = createRetryableModel({
   model: 'openai/gpt-4.1',
   retries: [
     // A `.switch()` target as a string
-    httpStatus(529).switch({ model: 'anthropic/claude-sonnet-4' }),
+    httpStatus(529).switch({ model: 'anthropic/claude-sonnet-4.5' }),
     // A fallback as a string, and as a gateway model instance
     'google/gemini-2.5-flash',
     gateway('openai/gpt-4.1-mini'),
