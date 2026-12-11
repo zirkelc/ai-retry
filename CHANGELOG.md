@@ -1,5 +1,17 @@
 # Changelog
 
+## [2.10.0](https://github.com/zirkelc/ai-retry/compare/v2.9.1...v2.10.0) (2026-12-11)
+
+
+### Features
+
+* export the telemetry recorder at ai-retry/internal ([#100](https://github.com/zirkelc/ai-retry/issues/100)) ([fd95489](https://github.com/zirkelc/ai-retry/commit/fd954897bb64d6c580a6f23e8fd55681b4ec5f04))
+
+
+### Miscellaneous Chores
+
+* **deps:** update the dev dependencies to their latest versions ([#98](https://github.com/zirkelc/ai-retry/issues/98)) ([518b6f1](https://github.com/zirkelc/ai-retry/commit/518b6f17976ea0f1146bfa919b7dfee47629490d))
+
 ## [2.9.1](https://github.com/zirkelc/ai-retry/compare/v2.9.0...v2.9.1) (2026-12-10)
 
 
