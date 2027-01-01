@@ -176,6 +176,40 @@ function describeError(error: unknown): {
 }
 
 /**
+ * Keep attempts grouped with the AI SDK's model spans. `@ai-sdk/otel`
+ * doesn't export its provider mapping. Specific prefixes must come before
+ * their parent (e.g. `google.vertex` before `google`).
+ */
+const genAiProviders = [
+  ['amazon-bedrock', 'aws.bedrock'],
+  ['anthropic', 'anthropic'],
+  ['azure-openai', 'azure.ai.openai'],
+  ['azure', 'azure.ai.inference'],
+  ['bedrock', 'aws.bedrock'],
+  ['cohere', 'cohere'],
+  ['deepseek', 'deepseek'],
+  ['google.vertex', 'gcp.vertex_ai'],
+  ['google-vertex', 'gcp.vertex_ai'],
+  ['google.generative-ai', 'gcp.gemini'],
+  ['google', 'gcp.gemini'],
+  ['groq', 'groq'],
+  ['mistral', 'mistral_ai'],
+  ['openai', 'openai'],
+  ['perplexity', 'perplexity'],
+  ['xai', 'x_ai'],
+] as const;
+
+function genAiProviderName(provider: string): string {
+  const lower = provider.toLowerCase();
+  for (const [prefix, name] of genAiProviders) {
+    if (!lower.startsWith(prefix)) continue;
+    const next = lower[prefix.length];
+    if (next === undefined || next === '.' || next === '-') return name;
+  }
+  return provider;
+}
+
+/**
  * Translates retry telemetry events into OpenTelemetry spans.
  *
  * The operation span is created against the currently active context, so it
@@ -231,7 +265,7 @@ class OpenTelemetrySink implements TelemetrySink {
       'ai_retry.attempt.model': `${provider}/${modelId}`,
       /** Standard gen_ai conventions: keep tools like Langfuse exporting and rendering attempt spans. */
       'gen_ai.request.model': modelId,
-      'gen_ai.provider.name': provider,
+      'gen_ai.provider.name': genAiProviderName(provider),
     };
     if (timeoutMs !== undefined) {
       attributes['ai_retry.attempt.timeout_ms'] = timeoutMs;

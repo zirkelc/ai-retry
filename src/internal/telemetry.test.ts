@@ -123,6 +123,45 @@ describe('telemetry', () => {
       );
     });
 
+    it.each([
+      ['azure.responses', 'azure.ai.inference'],
+      ['azure-openai.chat', 'azure.ai.openai'],
+      ['openai.responses', 'openai'],
+      ['google.vertex.chat', 'gcp.vertex_ai'],
+      ['google-vertex', 'gcp.vertex_ai'],
+      ['google.generative-ai', 'gcp.gemini'],
+      ['google.chat', 'gcp.gemini'],
+      ['amazon-bedrock', 'aws.bedrock'],
+      ['bedrock.chat', 'aws.bedrock'],
+      ['xai.responses', 'x_ai'],
+      ['mistral.chat', 'mistral_ai'],
+      ['Anthropic-Messages', 'anthropic'],
+      ['cohere.chat', 'cohere'],
+      ['groq.chat', 'groq'],
+      ['deepseek.chat', 'deepseek'],
+      ['perplexity.chat', 'perplexity'],
+      ['gateway', 'gateway'],
+      ['OpenAICompatible.chat', 'OpenAICompatible.chat'],
+    ])(
+      'should report %s as %s without changing the attempt model',
+      async (provider, expected) => {
+        const baseModel = MockLanguageModel.from('ok', { provider });
+        const model = createRetryableModel({
+          model: baseModel,
+          retries: [],
+          telemetry: { isEnabled: true, tracer },
+        });
+
+        await model.doGenerate(MockLanguageModel.callOptions());
+
+        const { attributes } = attemptSpans(exporter)[0]!;
+        expect(attributes['gen_ai.provider.name']).toBe(expected);
+        expect(attributes['ai_retry.attempt.model']).toBe(
+          `${provider}/${baseModel.modelId}`,
+        );
+      },
+    );
+
     it('should record the failed attempt and the successful fallback', async () => {
       // Arrange
       const baseModel = MockLanguageModel.from({ doGenerate: retryableError });
