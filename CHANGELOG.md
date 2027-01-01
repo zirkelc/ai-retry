@@ -1,5 +1,17 @@
 # Changelog
 
+## [2.10.1](https://github.com/zirkelc/ai-retry/compare/v2.10.0...v2.10.1) (2027-01-01)
+
+
+### Bug Fixes
+
+* **telemetry:** align attempt provider names with AI SDK spans ([#103](https://github.com/zirkelc/ai-retry/issues/103)) ([8835f4f](https://github.com/zirkelc/ai-retry/commit/8835f4f173ab44fd0593aead896d532b93850314))
+
+
+### Miscellaneous Chores
+
+* **deps:** update ai-test-kit to 4.0.0 ([#101](https://github.com/zirkelc/ai-retry/issues/101)) ([b63603b](https://github.com/zirkelc/ai-retry/commit/b63603b6c1fd616c106cdd03d8d78bec5cf6264b))
+
 ## [2.10.0](https://github.com/zirkelc/ai-retry/compare/v2.9.1...v2.10.0) (2026-12-11)
 
 
